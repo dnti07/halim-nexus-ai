@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="desk" content="__SESSION__" />
+    <title>Halim Nexus AI · Learning desk</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 44 44"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.45"
+        >
+          <path
+            d="M3 12Q15 12 22 21Q29 12 41 12V34Q31 33 22 40Q13 33 3 34ZM7 16V30Q17 31 22 36Q27 31 37 30V16M22 21V40M12 10L11 5M32 10L33 5"
+          />
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M22 0Q23 8 30 9Q23 10 22 17Q21 10 14 9Q21 8 22 0"
+          /></svg
+        >Halim Nexus <small>AI</small>
+      </div>
+      <nav aria-label="Desk">
+        <button data-view="study" aria-pressed="true">Student</button
+        ><button data-view="teacher">Teacher</button
+        ><button data-view="guardian">Guardian</button>
+      </nav>
+      <div id="mode" class="pill"></div>
+    </header>
+    <main></main>
+    <footer>
+      <span>Halim Nexus &nbsp; / &nbsp; Volume II</span><span id="switch"></span
+      ><a href="https://github.com/dnti07/halim-nexus-ai/tree/v1-original"
+        >Version 1 ↗</a
+      >
+    </footer>
+    <div role="status" id="notice"></div>
+    <script src="lessons.js"></script>
+    <script src="sky.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

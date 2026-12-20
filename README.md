@@ -1,150 +1,42 @@
-# 🧠 Halim Nexus AI
+# Halim Nexus AI
 
-> *educational command center — built for speed, built for scale.*
+**Version 2 · Learning desk** &nbsp; / &nbsp; [Version 1 · Original Streamlit application](https://github.com/dnti07/halim-nexus-ai/tree/v1-original)
 
-Halim Nexus AI is a Python-based institutional management system that unifies role-based administrative workflows, automated parent notifications, and generative AI-powered academic monitoring into a single relational backend core.
+An independent classroom project by [Mohammad Hammad Faridi](https://github.com/dnti07). One question shaped this edition. After a learner finishes a quiz, what should they work on next?
 
-It completely isolates viewing environments across Student, Instructor, and Guardian workspaces — eliminating cross-contamination while keeping every data point linked through a single SQLite3 persistence layer.
+![Student dashboard with a hand-drawn observatory, subject marks and quiz history. The sample class is fictional.](docs/preview.jpg)
 
-**The goal is simple:** eliminate friction in institutional tracking and deliver students custom-tailored cognitive evaluation pipelines.
+## Try it
 
----
+Use Python 3.10 or later from the project folder. The local desk uses the Python standard library.
 
-## ✨ Features
-
-- 📡 **Real-time attendance tracking** with exception-based flagging matrices
-- 📱 **Automated SMS alerts** routed directly through the Twilio Gateway
-- 🤖 **Generative AI evaluations** powered by the Google GenAI SDK
-- 🗺️ **Persistent weakness mapping** across tracked student learning sessions
-- 🔐 **Role-based workspace isolation** — Student, Instructor, and Guardian views
-- 🗄️ **Clean local data persistence** via a structured SQLite3 relational layout
-
----
-
-## 🏗️ Architecture
-
-```text
-DatabaseManager → Roster Engine → Dashboard Matrix → Notifier Core → Twilio Gateway
-                                         ↓
-                                  GenAI Evaluator
-                                         ↓
-                               Weakness Analytics Map
+```sh
+python studio.py
 ```
 
----
+Your browser opens at [127.0.0.1:8721](http://127.0.0.1:8721/). Use Ctrl+C in the terminal to stop the server. You can also open [web/index.html](web/index.html) from a downloaded copy for a temporary sample classroom. The sample uses fictional data in memory and resets on reload.
 
-## 📂 Project Structure
+1. Choose **Open local register** in the footer. A new database opens in sample mode until the first learner is saved.
+2. On **Teacher**, add a learner and choose a dated attendance status. Corrections replace that learner’s entry for the same date.
+3. Switch to **Student** to practise motion, algebra or atomic structure. Each topic has three questions and a worked review.
+4. Open **Guardian** to inspect marks and attendance. Use the print dialog to save a PDF.
 
-```text
-halim_nexus_ai/
-├── main.py                          # Central navigation matrix and state routing engine
-├── requirements.txt                 # System dependency specification configuration
-├── .env                             # Private system variables (ignored by Git)
-├── .gitignore                       # Tracking exclusion register
-│
-├── app/
-│   ├── components/                  # Reusable UI widgets
-│   └── dashboards/
-│       ├── notifier.py              # Outbound Twilio and SMTP engines
-│       ├── parent_dashboard.py      # Guardian analytics viewport
-│       ├── student_dashboard.py     # Learning ecosystem and evaluation framework
-│       └── teacher_dashboard.py     # Instructor administration panel
-│
-├── config/
-│   ├── settings.py                  # Global credentials and constant configurations
-│   └── .streamlit/
-│       └── config.toml              # Streamlit interface configuration parameters
-│
-├── core/
-│   ├── ai_engine/
-│   │   └── ai_tutor.py              # Google GenAI SDK orchestration layer
-│   ├── analytics/
-│   │   └── performance_tracker.py   # Telemetry and weakness analysis metrics
-│   └── reports/
-│       └── document_generator.py    # Summary compilation and export script
-│
-└── database/
-    ├── data/
-    │   └── halim_nexus.db           # SQLite3 binary database storage
-    └── storage/
-        └── db_manager.py            # SQL transactional abstraction layer
-```
+## How to read the results
 
----
+Subject scores are total earned marks divided by all available marks in that subject. Unattempted topics come first in the practice suggestion, then the lowest subject percentage. The chart shows up to seven attempts in entry order, including retries. These are practice scores. The questions and answers ship with the app and are unsuitable for secure exams.
 
-## ⚙️ Setup & Deployment
+## Local data and optional services
 
-### 1 — Initialize the Environment Matrix
+The Python edition opens the original SQLite file at `data/halim_nexus.db` and adds an attendance table with one row per learner and date. Back up an existing file with the app closed before using a new version. Contact columns stay out of the desk response. **The three views share one trusted operator.** Anyone with access to the running desk can switch views. Use a private device, keep it on loopback and avoid sensitive student records.
 
-Create a `.env` file in your project root and populate it with your live credentials:
+The local edition can request a topic explanation if the Google Gen AI SDK and a server-side `GEMINI_API_KEY` are configured. This sends the selected topic title only when you ask. Provider fees and errors are possible. Verify responses independently. Practice, scores, reports and attendance work without a key. V2 sends no text messages or email.
 
-```env
-GEMINI_API_KEY="YOUR_ACTUAL_GEMINI_API_KEY"
-TWILIO_ACCOUNT_SID="YOUR_ACTUAL_TWILIO_ACCOUNT_SID"
-TWILIO_AUTH_TOKEN="YOUR_ACTUAL_TWILIO_AUTH_TOKEN"
-TWILIO_FROM_NUMBER="+1XXXXXXXXXX"
-SYSTEM_EMAIL_PASSWORD="your_google_app_password"
-```
+## Development
 
-> ⚠️ **Never commit this file to GitHub.** All production credentials must remain private.
+- [studio.py](studio.py) validates submissions and applies the SQLite changes. [desk.py](desk.py) restricts assets and checks a session token on local API requests.
+- [web/lessons.js](web/lessons.js) is the shared question bank. Keep the array valid JSON after the assignment so Python and the browser score the same answers.
+- [web/sky.js](web/sky.js) draws the observatory using SVG. Motion follows the system setting.
+- Run `python -m unittest` to check migration, local request boundaries, attendance corrections, validation and grading.
+- The earlier interface is still available through `streamlit run main.py` after installing `requirements.txt` in its own environment. Its optional messaging and AI integrations have separate service requirements.
 
----
-
-### 2 — Isolate Dependencies
-
-Install all required libraries from the package configuration module:
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-### 3 — Bootstrap Relational Layouts
-
-Execute the database manager to generate a clean, initialized schema:
-
-```bash
-python database/storage/db_manager.py
-```
-
----
-
-### 4 — Activate the Infrastructure Engine
-
-Launch the central application interface via Streamlit:
-
-```bash
-python -m streamlit run main.py
-```
-
----
-
-## 🚀 Deployment
-
-To deploy on **Streamlit Community Cloud** (free):
-
-1. Push this repository to GitHub *(ensure `.env` is in `.gitignore`)*
-2. Go to [share.streamlit.io](https://share.streamlit.io) → **New App**
-3. Connect your GitHub repo and set the main file to `main.py`
-4. Under **Advanced Settings → Secrets**, add your credentials in TOML format:
-
-```toml
-GEMINI_API_KEY = "your_key_here"
-TWILIO_ACCOUNT_SID = "your_sid_here"
-TWILIO_AUTH_TOKEN = "your_token_here"
-TWILIO_FROM_NUMBER = "+1XXXXXXXXXX"
-SYSTEM_EMAIL_PASSWORD = "your_password_here"
-```
-
----
-
-## 🛡️ Security Notes
-
-- The `.env` file is listed in `.gitignore` and must **never** be pushed to any public repository
-- Twilio Auth Tokens should be **regenerated immediately** if accidentally exposed
-- All SMS alerts are restricted to Twilio-verified numbers while on a trial account
-
----
-
-*Built with Python · Streamlit · SQLite3 · Twilio · Google GenAI*
+See [LICENSE](LICENSE) for the software license. Inter, Instrument Serif and IBM Plex Mono are bundled with their licenses in [web/fonts](web/fonts).
