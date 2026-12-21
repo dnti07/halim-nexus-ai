@@ -1,4 +1,4 @@
-"""Halim Nexus III. Local register with optional role-restricted access."""
+"""Shared SQLite register and permissions for the Halim Nexus clients."""
 
 import hashlib
 import json
@@ -12,15 +12,10 @@ from pathlib import Path
 import tutor_service
 from app.dashboards import notifier
 from database.storage import db_manager
-from desk import WEB, serve
 
-BOOK = json.loads(
-    (WEB / "lessons.js")
-    .read_text(encoding="utf8")
-    .split("=", 1)[1]
-    .strip()
-    .removesuffix(";")
-)
+ROOT = Path(__file__).resolve().parent
+WEB = ROOT / "web"
+BOOK = json.loads((ROOT / "campus" / "lessons.json").read_text(encoding="utf8"))
 STATUSES = ("Present", "Absent", "Excused")
 
 
@@ -67,6 +62,11 @@ def initialize():
             CREATE TABLE IF NOT EXISTS register_policy (
               setting TEXT PRIMARY KEY CHECK(setting='require_access_code')
             );
+            CREATE TABLE IF NOT EXISTS local_admin (
+              singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+              salt BLOB NOT NULL,
+              verifier BLOB NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS access_codes (
               student_id INTEGER NOT NULL REFERENCES students(student_id),
               role TEXT NOT NULL CHECK(role IN ('student','guardian')),
@@ -78,7 +78,10 @@ def initialize():
             db.execute(
                 "INSERT OR IGNORE INTO register_policy VALUES ('require_access_code')"
             )
-        elif protected_register(db):
+        elif (
+            protected_register(db)
+            and not db.execute("SELECT 1 FROM local_admin").fetchone()
+        ):
             raise ValueError(
                 "This register requires a teacher code. Start with python start_private.py or set HALIM_TEACHER_CODE."
             )
@@ -107,14 +110,40 @@ def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def verify_key(code, salt):
+    return hashlib.scrypt(
+        code.encode(), salt=salt, n=2**15, r=8, p=1, maxmem=64 * 1024**2
+    )
+
+
+def protect(code):
+    """Enroll one local teacher on an unprotected personal register."""
+    code = text_field(code, 512)
+    if len(code) < 16:
+        raise ValueError("Use at least 16 characters for the teacher passphrase.")
+    with closing(connect()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        if protected_register(db) or os.getenv("HALIM_TEACHER_CODE"):
+            raise ValueError("The register already has a teacher.")
+        salt = secrets.token_bytes(16)
+        db.execute(
+            "INSERT INTO local_admin VALUES(1,?,?)", (salt, verify_key(code, salt))
+        )
+        db.execute("INSERT INTO register_policy VALUES ('require_access_code')")
+
+
 def identity(db, credential):
     owner = os.environ.get("HALIM_TEACHER_CODE", "").strip()
-    if not owner:
-        return (None, None) if protected_register(db) else ("owner", None)
+    if not owner and not protected_register(db):
+        return "owner", None
     if not isinstance(credential, str) or not 0 < len(credential) <= 512:
         return None, None
-    if secrets.compare_digest(owner.encode(), credential.encode()):
+    if owner and secrets.compare_digest(owner.encode(), credential.encode()):
         return "owner", None
+    if not owner:
+        local = db.execute("SELECT salt,verifier FROM local_admin").fetchone()
+        if local and secrets.compare_digest(local[1], verify_key(credential, local[0])):
+            return "owner", None
     row = db.execute(
         "SELECT role,student_id FROM access_codes WHERE digest=?", (digest(credential),)
     ).fetchone()
@@ -151,7 +180,7 @@ def state(db, role, student):
         task["lesson"] = indices.get(task["topic"], -1)
     return {
         "role": role,
-        "protected": bool(os.environ.get("HALIM_TEACHER_CODE")),
+        "protected": protected_register(db),
         "gemini": tutor_service.available(),
         "channels": notifier.channels() if role == "owner" else [],
         "students": rows(
@@ -292,7 +321,7 @@ def dispatch(body):
                 submit(db, body, student)
             elif action in ("issue", "revoke"):
                 target = body["role"]
-                if not os.getenv("HALIM_TEACHER_CODE") or target not in (
+                if not protected_register(db) or target not in (
                     "student",
                     "guardian",
                 ):
@@ -319,6 +348,8 @@ def run():
         initialize()
     except (ValueError, sqlite3.Error, OSError) as error:
         raise SystemExit(f"Unable to start Halim. {error}") from None
+    from desk import serve
+
     serve(dispatch, 8721)
 
 

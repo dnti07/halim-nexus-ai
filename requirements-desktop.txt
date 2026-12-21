@@ -1,0 +1,6 @@
+# Native Qt widgets, no browser or local HTTP server
+PySide6-Essentials==6.10.3
+# On-device CPU inference, imported only when requested
+numpy>=1.26,<3
+onnxruntime==1.24.4
+tokenizers==0.22.2

@@ -1,4 +1,25 @@
-# Halim Nexus AI
+# Halim Nexus AI · Campus
+
+**Version 4** · Native Python desktop for Windows, Linux and macOS. Built by [Mohammad Hammad Faridi](https://github.com/dnti07).
+
+[Desktop guide](docs/DESKTOP.md) · [Windows builds](https://github.com/dnti07/halim-nexus-ai/actions/workflows/desktop.yml) · [Version 3 snapshot](https://github.com/dnti07/halim-nexus-ai/tree/v3-original) · [Version 2](https://github.com/dnti07/halim-nexus-ai/tree/v2-original) · [Version 1](https://github.com/dnti07/halim-nexus-ai/tree/v1-original)
+
+![Native desktop with a hand-drawn observatory and clearly marked fictional semester](docs/campus.jpg)
+
+The desktop app connects a weekly timetable, coursework deadlines and course attendance to the learning desk. Ask the Python tutor about a missed step, take a different practice question and export a guardian report. All desktop controls and illustrations use PySide6 and QPainter. The CPU tutor uses ONNX Runtime with an optional verified Qwen download. The desktop package runs without a browser.
+
+On Windows with Python 3.12, open **Start-Halim.cmd**. From a virtual environment on other platforms run the following.
+
+```sh
+python -m pip install -r requirements-desktop.txt
+python desktop.py
+```
+
+The default register is empty. Use `python desktop.py --demo` for a temporary sample. Open [the setup guide](docs/DESKTOP.md) for data migration, privacy and the Windows package.
+
+---
+
+## Version 3 · Browser and Streamlit editions
 
 **Version 3 · The learning desk** &nbsp; [Ask Halim](https://dnti07.github.io/resume/studio/halim.html#tutor) · [Open the classroom](https://dnti07.github.io/resume/studio/halim.html) · [Classroom checks](https://github.com/dnti07/halim-nexus-ai/actions/workflows/classroom.yml)
 
