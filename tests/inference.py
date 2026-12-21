@@ -10,13 +10,10 @@ import threading
 
 from playwright.sync_api import expect, sync_playwright
 
-root = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(root))
-from desk import create_server
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from desk import WEB, create_server
 
-handler = functools.partial(
-    http.server.SimpleHTTPRequestHandler, directory=str(root / "web")
-)
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(WEB))
 with (
     http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as static,
     create_server(lambda _: {"students": []}, 0) as local,

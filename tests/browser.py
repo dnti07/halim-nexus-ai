@@ -3,10 +3,10 @@
 import functools
 import http.server
 import os
-from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 import threading
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from playwright.sync_api import expect, sync_playwright
 

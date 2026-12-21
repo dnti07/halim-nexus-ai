@@ -6,7 +6,7 @@ import sqlite3
 import streamlit as st
 
 import studio
-from app.dashboards import student_dashboard, teacher_dashboard, parent_dashboard
+from app.dashboards import parent_dashboard, student_dashboard, teacher_dashboard
 
 PUBLIC = "https://dnti07.github.io/resume/studio/halim.html"
 st.set_page_config(page_title="Halim Nexus AI", page_icon="✦", layout="wide")

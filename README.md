@@ -1,42 +1,55 @@
 # Halim Nexus AI
 
-**Version 2 · Learning desk** &nbsp; / &nbsp; [Open the sample classroom](https://dnti07.github.io/resume/studio/halim.html) &nbsp; / &nbsp; [Version 1 · Original Streamlit application](https://github.com/dnti07/halim-nexus-ai/tree/v1-original)
+**Version 3 · The learning desk** &nbsp; [Ask Halim](https://dnti07.github.io/resume/studio/halim.html#tutor) · [Open the classroom](https://dnti07.github.io/resume/studio/halim.html) · [Classroom checks](https://github.com/dnti07/halim-nexus-ai/actions/workflows/classroom.yml)
 
-An independent classroom project by [Mohammad Hammad Faridi](https://github.com/dnti07). One question shaped this edition. After a learner finishes a quiz, what should they work on next?
+A student gets a question wrong. What would help them solve the next one? This independent project by [Mohammad Hammad Faridi](https://github.com/dnti07) connects a tutor, a teacher’s register and an individual guardian report.
 
-![Student dashboard with a hand-drawn observatory, subject marks and quiz history. The sample class is fictional.](docs/preview.jpg)
+![Halim Nexus student desk showing the fictional sample class and its practice history](docs/preview.jpg)
 
-## Try it
+## Try a lesson
 
-Use Python 3.10 or later from the project folder. The local desk uses the Python standard library.
+1. Open [AI Tutor](https://dnti07.github.io/resume/studio/halim.html#tutor) and type `Solve 3x + 4 = 19`. The calculator shows each operation. Try `Force 3 kg 4 m/s²` to move to physics.
+2. Use **Try a fresh question** to check a new example. These drills never count towards a grade.
+3. Choose **Start practice** for a graded three-question quiz. Every question has a hint. Choose **Help me understand this step** on an incorrect answer to bring the worked solution into the tutor.
+4. In **Teacher**, assign a lesson and record attendance. Complete the assignment in **Student**, then open **Guardian** to download a text report or print to PDF.
+
+The public desk starts with a fictional sample that resets when you reload. **Create my own desk** saves records to this browser. Use an alias on a private device. A browser desk has no separate accounts or cross-device sync. Clearing site storage or using **Erase device records** removes that browser’s saved class.
+
+## Choose how to study
+
+| Tutor mode | What it does | Requirements |
+| --- | --- | --- |
+| Study guide | Matches questions to class notes with a small topic classifier, solves supported calculations and suggests revision. | Available immediately. No API key. |
+| Device AI · Qwen | Generates open-ended replies in a dedicated browser worker and shows text as it arrives. | Choose **Try Device AI** and then **Load device AI**. Allow about 550 MB for the model, additional working memory and time for the first reply. |
+| Gemini · Cloud | Sends the question, a matching note and up to two previous exchanges to Google when explicitly selected. | Operator-configured server key in a Python edition. Quotas and charges can apply. |
+
+Device AI uses [Qwen2.5-0.5B-Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct) through Transformers.js and WebAssembly. The browser requests model files from Hugging Face and runtime files from jsDelivr. Caching depends on your browser. Reloading or switching learners can require another download. Use a current desktop browser over HTTPS or loopback. The guide remains available if the model cannot load. Use **Stop** to cancel a download or generation.
+
+Generated explanations can be wrong. Check important steps with your teacher. A fixed answer key scores graded quizzes. All modes use calculation code for recognised equations and unit formats. Questions and solutions are distributed with the app, so these quizzes are for practice.
+
+![Tutor showing a checked equation, reference lesson and a separate ungraded algebra exercise](docs/tutor.jpg)
+
+## Run your own register
+
+Download the [source ZIP](https://github.com/dnti07/halim-nexus-ai/archive/refs/heads/main.zip), extract it and open the extracted directory. The local edition runs on Python 3.10 or newer with no required packages. Back up an existing database before upgrading.
+
+**Private classroom** · On Windows with Python installed, double-click `Start-Halim.cmd`. On any platform run
 
 ```sh
-python studio.py
+python start_private.py
 ```
 
-Your browser opens at [127.0.0.1:8721](http://127.0.0.1:8721/). Use Ctrl+C in the terminal to stop the server. You can also open [web/index.html](web/index.html) from a downloaded copy for a temporary sample classroom. The sample uses fictional data in memory and resets on reload.
+The operator supplies a 16–512 character teacher code for the running server. Open the printed address, enter this code and create a learner. In **Teacher → Private access**, select the learner and role, then create a code. Keep it private. Sign out before handing the device to a learner or guardian. Each code works for that learner only. Reissuing or revoking it invalidates the previous one.
 
-1. Choose **Open local register** in the footer. A new database opens in sample mode until the first learner is saved.
-2. On **Teacher**, add a learner and choose a dated attendance status. Corrections replace that learner’s entry for the same date.
-3. Switch to **Student** to practise motion, algebra or atomic structure. Each topic has three questions and a worked review.
-4. Open **Guardian** to inspect marks and attendance. Use the print dialog to save a PDF.
+**Personal study** · For a single trusted operator without access codes, run `python studio.py`. Open **Open local register** from the sample to start. The default address is [127.0.0.1:8721](http://127.0.0.1:8721/). Press Ctrl+C to stop. A register previously opened with access codes requires a teacher code on subsequent launches.
 
-## How to read the results
+**Streamlit** · In a Python 3.12 virtual environment, run `python -m pip install -r requirements.txt` and `python -m streamlit run main.py`. Without a teacher code this entry point shows the browser classroom and leaves SQLite closed. With `HALIM_TEACHER_CODE` set, separate sessions can work from the same register. Use private hosting and persistent storage. See [configuration and verification](docs/OPERATIONS.md).
 
-Subject scores are total earned marks divided by all available marks in that subject. Unattempted topics come first in the practice suggestion, then the lowest subject percentage. The chart shows up to seven attempts in entry order, including retries. These are practice scores. The questions and answers ship with the app and are unsuitable for secure exams.
+## What is included
 
-## Local data and optional services
+- Physics covers motion, forces, circuits and waves. Mathematics covers algebra, quadratics, differentiation and probability. Chemistry covers atomic structure, bonding, moles, acids and bases.
+- The bank contains 36 graded questions plus 12 numerical exercise generators. The desk prioritises the earliest unfinished assignment, then the lowest recent topic below 75%, then unseen material. The priority score uses up to three recent attempts per topic. The chart and guardian score include all graded points, with the latest seven attempts drawn in the chart.
+- Attendance corrections replace one learner’s row for the selected date. Teachers can export CSV. Optional email and SMS reminders require an enabled provider and explicit teacher action.
+- See the [engineering record](docs/OPERATIONS.md#release-record), [Version 2](https://github.com/dnti07/halim-nexus-ai/tree/v2-original) and [original Version 1](https://github.com/dnti07/halim-nexus-ai/tree/v1-original).
 
-The Python edition opens the original SQLite file at `data/halim_nexus.db` and adds an attendance table with one row per learner and date. Back up an existing file with the app closed before using a new version. Contact columns stay out of the desk response. **The three views share one trusted operator.** Anyone with access to the running desk can switch views. Use a private device, keep it on loopback and avoid sensitive student records.
-
-The local edition can request a topic explanation if the Google Gen AI SDK and a server-side `GEMINI_API_KEY` are configured. This sends the selected topic title only when you ask. Provider fees and errors are possible. Verify responses independently. Practice, scores, reports and attendance work without a key. V2 sends no text messages or email.
-
-## Development
-
-- [studio.py](studio.py) validates submissions and applies the SQLite changes. [desk.py](desk.py) restricts assets and checks a session token on local API requests.
-- [web/lessons.js](web/lessons.js) is the shared question bank. Keep the array valid JSON after the assignment so Python and the browser score the same answers.
-- [web/sky.js](web/sky.js) draws the observatory using SVG. Motion follows the system setting.
-- Run `python -m unittest` to check migration, local request boundaries, attendance corrections, validation and grading.
-- The earlier interface is still available through `streamlit run main.py` after installing `requirements.txt` in its own environment. Its optional messaging and AI integrations have separate service requirements.
-
-See [LICENSE](LICENSE) for the software license. Inter, Instrument Serif and IBM Plex Mono are bundled with their licenses in [web/fonts](web/fonts).
+[Software license](LICENSE) · [Bundled font licenses](web/fonts) · Model and runtime downloads are governed by their respective upstream terms.

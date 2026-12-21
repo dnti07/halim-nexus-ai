@@ -1,5 +1,6 @@
 """Run with python -m unittest. No external services or real learners required."""
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +11,11 @@ import studio
 
 class Classroom(unittest.TestCase):
     def setUp(self):
+        sandbox = patch.dict(
+            os.environ, {"HALIM_TEACHER_CODE": "", "GEMINI_API_KEY": ""}
+        )
+        sandbox.start()
+        self.addCleanup(sandbox.stop)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         change = patch.object(

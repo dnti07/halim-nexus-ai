@@ -1,14 +1,17 @@
 """Streamlit integration tests with separate in-memory sessions and a temporary SQLite file."""
 
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.dashboards import notifier
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 
 
 def get(widgets, label):
@@ -76,8 +79,6 @@ with TemporaryDirectory() as tmp:
     )
 
 # Verify an optional SDK call against a local test double only.
-from unittest.mock import patch
-from app.dashboards import notifier
 
 with (
     patch.dict(

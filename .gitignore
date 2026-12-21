@@ -9,3 +9,10 @@ database/data/
 __pycache__/
 *.pyc
 .streamlit/
+.env.*
+*.db-*
+*.sqlite*
+*.db.bak
+.venv/
+.ruff_cache/
+data/*

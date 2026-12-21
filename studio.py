@@ -9,10 +9,10 @@ from contextlib import closing
 from datetime import date
 from pathlib import Path
 
-from database.storage import db_manager
-from desk import WEB, serve
 import tutor_service
 from app.dashboards import notifier
+from database.storage import db_manager
+from desk import WEB, serve
 
 BOOK = json.loads(
     (WEB / "lessons.js")
@@ -40,7 +40,7 @@ def initialize():
         os.getenv("HALIM_TEACHER_CODE")
         and not 16 <= len(os.environ["HALIM_TEACHER_CODE"].strip()) <= 512
     ):
-        raise ValueError("Use at least 16 characters for HALIM_TEACHER_CODE.")
+        raise ValueError("Use 16 to 512 characters for HALIM_TEACHER_CODE.")
     db_manager.DatabaseManager().create_tables()
     with closing(connect()) as db, db:
         db.executescript("""
@@ -64,6 +64,9 @@ def initialize():
               result_id INTEGER PRIMARY KEY REFERENCES quiz_results(result_id),
               review TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS register_policy (
+              setting TEXT PRIMARY KEY CHECK(setting='require_access_code')
+            );
             CREATE TABLE IF NOT EXISTS access_codes (
               student_id INTEGER NOT NULL REFERENCES students(student_id),
               role TEXT NOT NULL CHECK(role IN ('student','guardian')),
@@ -71,6 +74,21 @@ def initialize():
               PRIMARY KEY(student_id,role)
             );
         """)
+        if os.getenv("HALIM_TEACHER_CODE"):
+            db.execute(
+                "INSERT OR IGNORE INTO register_policy VALUES ('require_access_code')"
+            )
+        elif protected_register(db):
+            raise ValueError(
+                "This register requires a teacher code. Start with python start_private.py or set HALIM_TEACHER_CODE."
+            )
+
+
+def protected_register(db):
+    return bool(
+        db.execute("SELECT 1 FROM register_policy LIMIT 1").fetchone()
+        or db.execute("SELECT 1 FROM access_codes LIMIT 1").fetchone()
+    )
 
 
 def text_field(value, size):
@@ -92,7 +110,7 @@ def digest(value):
 def identity(db, credential):
     owner = os.environ.get("HALIM_TEACHER_CODE", "").strip()
     if not owner:
-        return "owner", None
+        return (None, None) if protected_register(db) else ("owner", None)
     if not isinstance(credential, str) or not 0 < len(credential) <= 512:
         return None, None
     if secrets.compare_digest(owner.encode(), credential.encode()):
@@ -203,7 +221,7 @@ def dispatch(body):
         if action in ("ask", "explain"):
             if action == "explain":
                 topic = text_field(body["topic"], 60)
-                lesson = next((l for l in BOOK if l["topic"] == topic), None)
+                lesson = next((item for item in BOOK if item["topic"] == topic), None)
                 if not lesson:
                     raise ValueError()
                 return tutor_service.ask("Explain " + topic, [], lesson["note"])
@@ -296,6 +314,13 @@ def dispatch(body):
         return state(db, role, bound)
 
 
-if __name__ == "__main__":
-    initialize()
+def run():
+    try:
+        initialize()
+    except (ValueError, sqlite3.Error, OSError) as error:
+        raise SystemExit(f"Unable to start Halim. {error}") from None
     serve(dispatch, 8721)
+
+
+if __name__ == "__main__":
+    run()

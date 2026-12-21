@@ -1,6 +1,7 @@
 """Protected Streamlit controls using the same permission checks as the desk."""
 
 from datetime import date, timedelta
+
 import streamlit as st
 
 from studio import BOOK, STATUSES

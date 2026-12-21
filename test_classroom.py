@@ -2,9 +2,9 @@ import json
 import os
 import unittest
 from datetime import date
-from tempfile import TemporaryDirectory
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from tempfile import TemporaryDirectory
+from unittest.mock import MagicMock, patch
 
 import studio
 import tutor_service
@@ -40,6 +40,12 @@ class ClassroomV3(unittest.TestCase):
                 access=access if access is not None else self.teacher,
             )
         )
+
+    def test_missing_server_configuration_never_reopens_private_records(self):
+        with patch.dict(os.environ, {"HALIM_TEACHER_CODE": ""}):
+            with self.assertRaises(ValueError):
+                studio.initialize()
+            self.assertTrue(self.call("load", "")["locked"])
 
     def test_identity_and_revocation(self):
         self.assertEqual(self.call("load", ""), {"locked": True})

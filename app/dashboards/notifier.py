@@ -1,10 +1,11 @@
 """Explicit guardian reminders. Never store contacts or report unverified delivery."""
 
-from email.message import EmailMessage
 import os
 import re
 import smtplib
 import ssl
+from email.message import EmailMessage
+from importlib.util import find_spec
 
 MESSAGE = (
     "Halim Nexus classroom update. Please open your guardian report "
@@ -28,13 +29,9 @@ def channels():
         os.getenv("TWILIO_ACCOUNT_SID")
         and os.getenv("TWILIO_AUTH_TOKEN")
         and PHONE.fullmatch(os.getenv("TWILIO_FROM_NUMBER", ""))
+        and find_spec("twilio") is not None
     ):
-        try:
-            from twilio.rest import Client  # optional client installed only for SMS
-        except ImportError:
-            pass
-        else:
-            result.append("SMS")
+        result.append("SMS")
     return result
 
 
@@ -66,8 +63,8 @@ def notify(channel, recipient, confirmed):
                 transport.login(sender, os.environ["SYSTEM_EMAIL_PASSWORD"])
                 accepted = not transport.send_message(mail)
         else:
-            from twilio.rest import Client
             from twilio.http.http_client import TwilioHttpClient
+            from twilio.rest import Client
 
             transport = Client(
                 os.environ["TWILIO_ACCOUNT_SID"],
