@@ -37,10 +37,7 @@ with (
         page.goto(url + "#tutor")
         page.select_option("#provider", "device")
         page.click("#enable")
-        page.wait_for_function(
-            "!document.querySelector('#stop') || document.querySelector('#stop').hidden",
-            timeout=380000,
-        )
+        expect(page.locator("#stop")).to_be_hidden(timeout=380000)
         print(url, page.inner_text("#ai-status"), flush=True)
         expect(page.locator("#ai-status")).to_contain_text("ready")
         page.evaluate("""() => {
