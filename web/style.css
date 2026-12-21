@@ -676,4 +676,370 @@ th {
   }
 }
 
-.quiz-title {font-size:clamp(42px,5vw,76px)} .prompt{font-size:32px}
+.quiz-title {
+  font-size: clamp(42px, 5vw, 76px);
+}
+.prompt {
+  font-size: 32px;
+}
+/* Volume III */
+button,
+summary,
+option,
+.panel,
+.bubble,
+.assignment,
+.record,
+select {
+  overflow-wrap: anywhere;
+}
+form,
+.stack > *,
+.row > *,
+.talk,
+.assignment,
+aside {
+  min-width: 0;
+}
+textarea {
+  display: block;
+  width: 100%;
+  margin: 0;
+  resize: vertical;
+  padding: 14px 16px;
+  color: var(--ink);
+  background: #0b1423;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+textarea::placeholder {
+  color: var(--muted);
+}
+#switch,
+.filters,
+.suggestions,
+.provider {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+#switch button {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+.switcher {
+  font-size: 13px;
+  margin-top: 8px;
+}
+.gate {
+  max-width: 620px;
+  margin: 8vh auto;
+}
+.catalog {
+  display: grid;
+}
+details {
+  min-width: 0;
+}
+details summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+details p {
+  margin-top: 10px;
+}
+details[open] > summary {
+  margin-bottom: 10px;
+}
+details.course {
+  border-bottom: 1px solid var(--line);
+}
+.course .subject {
+  color: var(--ink);
+  border: none;
+}
+.course .subject:hover,
+.course[open] .subject {
+  color: var(--tone);
+}
+.course summary::-webkit-details-marker {
+  display: none;
+}
+.course[open] summary > span:last-child {
+  transform: rotate(45deg);
+}
+.lesson {
+  padding: 0 5% 24px 9%;
+  gap: 12px;
+}
+.lesson p {
+  margin: 0;
+}
+.filters button,
+.suggestions button {
+  padding: 8px 13px;
+  border-radius: 22px;
+  color: var(--muted);
+  font-size: 13px;
+  background: transparent;
+}
+.filters button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on);
+}
+.assignment {
+  display: grid;
+  gap: 5px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.assignment .link {
+  justify-content: start;
+}
+#new-code {
+  font:
+    16px/1.5 Plex,
+    monospace;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+#quiz button,
+#add button,
+#assign button {
+  width: 100%;
+}
+.provider {
+  font-size: 14px;
+}
+.provider select {
+  font-weight: 600;
+}
+.disclosure,
+#ai-status {
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 61ch;
+}
+.talk {
+  gap: 15px;
+  background: linear-gradient(140deg, #16243a80, #0e1829);
+}
+.talk #dialog {
+  min-width: 0;
+  max-height: 53vh;
+  overflow-y: auto;
+  scrollbar-color: var(--muted) transparent;
+}
+.welcome {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+  margin: 28px auto 32px;
+  max-width: 420px;
+}
+.welcome h2 {
+  font-size: clamp(38px, 3.7vw, 55px);
+}
+.seal {
+  width: 60px;
+  height: 60px;
+  border: 1px solid #ecc48075;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font:
+    34px Instrument,
+    Georgia,
+    serif;
+  position: relative;
+  box-shadow:
+    inset 0 0 20px #ffd08015,
+    0 0 30px #f1cf9015;
+}
+.seal:after,
+.seal:before {
+  content: "";
+  position: absolute;
+  width: 132%;
+  height: 53%;
+  border: 1px solid #ecc48050;
+  border-radius: 50%;
+  animation: orbit 35s linear infinite;
+}
+.seal:after {
+  animation-direction: reverse;
+}
+.bubble,
+#stream:not(:empty) {
+  padding: 17px;
+  border-radius: 14px;
+  background: #1c2a3c;
+  margin: 14px 0;
+  white-space: pre-wrap;
+  line-height: 1.7;
+  animation: enter 0.24s ease;
+}
+.bubble small {
+  display: block;
+  margin-bottom: 8px;
+  letter-spacing: 0.08em;
+}
+.bubble.user {
+  background: #31415b;
+  width: fit-content;
+  max-width: 91%;
+  margin-left: auto;
+}
+.bubble.user small {
+  color: #c2deff;
+}
+.bubble button {
+  display: flex;
+  margin-top: 6px;
+}
+#stream {
+  overflow-wrap: anywhere;
+}
+#ask {
+  display: grid;
+  gap: 11px;
+}
+#ask .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.tips {
+  padding: 10px 8px;
+  gap: 10px;
+}
+.tips button {
+  justify-content: start;
+  background: transparent;
+  font:
+    14px Plex,
+    monospace;
+}
+#question {
+  min-height: 84px;
+}
+@media (max-width: 1000px) {
+  nav {
+    gap: 18px;
+  }
+  header {
+    gap: 12px;
+  }
+  .filters {
+    gap: 6px;
+  }
+  .filters button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 580px) {
+  .hero .sky {
+    margin-top: 0;
+  }
+  .hero .actions {
+    gap: 8px;
+  }
+  .hero .actions button {
+    font-size: 13px;
+    padding: 13px;
+  }
+  .talk {
+    padding: 16px;
+  }
+  .tips {
+    padding-inline: 0;
+  }
+  .lesson {
+    padding-left: 6px;
+  }
+  nav {
+    gap: 4px;
+  }
+  nav button {
+    font-size: 13px;
+  }
+  .talk #dialog {
+    max-height: 50vh;
+  }
+  .welcome {
+    margin: 16px auto;
+  }
+  .provider {
+    font-size: 12px;
+  }
+  .suggestions button {
+    text-align: left;
+    font-size: 12px;
+  }
+  .assignment strong {
+    font-size: 16px;
+  }
+  #ai-status {
+    font-size: 12px;
+  }
+  #access,
+  #assign {
+    min-width: 0;
+  }
+  #add .split {
+    grid-template-columns: 1fr 1fr;
+  }
+  .row td,
+  td,
+  th {
+    padding: 10px 3px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .logo {
+    font-size: 23px;
+  }
+  header .pill {
+    padding: 5px;
+    font-size: 8px;
+  }
+  .hero .actions button {
+    padding: 10px;
+  }
+  .hero .actions {
+    gap: 6px;
+  }
+  .filters button {
+    padding: 7px;
+  }
+  nav button {
+    font-size: 12px;
+  }
+}
+@media print {
+  .panel,
+  .tasks,
+  table {
+    break-inside: auto;
+  }
+  .assignment,
+  tr {
+    break-inside: avoid;
+  }
+  .stack {
+    display: block;
+  }
+  .attendance-list {
+    display: block;
+  }
+  .panel,
+  h2,
+  h3 {
+    margin-block: 15px;
+  }
+}
