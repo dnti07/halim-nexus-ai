@@ -1,6 +1,6 @@
 # Halim Nexus AI
 
-**Version 2 · Learning desk** &nbsp; / &nbsp; [Version 1 · Original Streamlit application](https://github.com/dnti07/halim-nexus-ai/tree/v1-original)
+**Version 2 · Learning desk** &nbsp; / &nbsp; [Open the sample classroom](https://dnti07.github.io/resume/studio/halim.html) &nbsp; / &nbsp; [Version 1 · Original Streamlit application](https://github.com/dnti07/halim-nexus-ai/tree/v1-original)
 
 An independent classroom project by [Mohammad Hammad Faridi](https://github.com/dnti07). One question shaped this edition. After a learner finishes a quiz, what should they work on next?
 
