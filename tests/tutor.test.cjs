@@ -66,3 +66,17 @@ test("unfinished work outranks a weak area and unattempted topics", () => {
     1,
   );
 });
+require("../web/drills.js");
+test("twelve extra practice generators return checked quantities and explanations", () => {
+  const expected = [2, 1, 6, 4, 2, 4, 2, 4, 5, 4, 1, 10];
+  for (let i = 0; i < book.length; i++) {
+    const first = window.practiceDrill(i, () => 0);
+    assert.equal(first.answer, expected[i], book[i].topic);
+    for (let n = 0; n < 100; n++) {
+      const drill = window.practiceDrill(i, () => n / 100);
+      assert.ok(Number.isSafeInteger(drill.answer) && drill.answer > 0);
+      assert.ok(drill.hint && drill.steps && drill.question);
+    }
+  }
+  assert.throws(() => window.practiceDrill(12), RangeError);
+});

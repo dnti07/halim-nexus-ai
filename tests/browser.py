@@ -90,6 +90,14 @@ def guest(page, url):
     page.goto(url + "#tutor")
     expect(page.locator("#provider")).to_have_value("guide")
     expect(page.locator("#provider [value=gemini]")).to_have_count(0)
+    page.fill("#drill input", "0")
+    page.click("#drill .primary")
+    expect(page.locator("#feedback")).to_contain_text("Check your working.")
+    page.click("#another")
+    expect(page.locator("#feedback")).to_be_empty()
+    page.click("#try-device")
+    expect(page.locator("#enable")).to_be_visible()
+    page.select_option("#provider", "guide")
     for question, answer in [
         ("Solve 3x + 4 = 19", "x = 5"),
         ("Force 3 kg 4 m/s²", "12 N"),

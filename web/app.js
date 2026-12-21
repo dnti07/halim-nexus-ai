@@ -587,6 +587,8 @@ main.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = event.target.getAttribute("id");
   if (name === "ask") return chat.ask();
+  if (name === "drill")
+    return chat.checkPractice(event.target.elements.number.value);
   const fields = Object.fromEntries(
     [...new FormData(event.target)].map(([k, v]) => [k, v.trim()]),
   );

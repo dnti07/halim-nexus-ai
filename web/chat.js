@@ -17,7 +17,9 @@ window.setupChat = function () {
     pending?.(new Error("Stopped. No reply was saved."));
     cloud?.abort();
   }
+  let drill = null;
   function clear() {
+    drill = null;
     dispose();
     mode = "guide";
     log = [];
@@ -90,6 +92,18 @@ window.setupChat = function () {
       )
       .join("");
   }
+  function practice(index) {
+    if (!drill || index !== drill.index)
+      drill = { ...window.practiceDrill(index), index };
+    return `<form class="panel stack" id="drill">
+       <small>Extra practice · Ungraded</small>
+       <h2 class="prompt">Try a fresh question</h2>
+       <p>${e(drill.question)}</p>
+       <details><summary>Show a hint</summary><p>${e(drill.hint)}</p></details>
+       <label>Answer in numbers<input name="number" inputmode="numeric" autocomplete="off" maxlength="12" pattern="[0-9]+" required></label>
+       <div class="actions"><button class="primary">Check</button><button type="button" id="another">Another question</button></div>
+       <output id="feedback" role="status"></output></form>`;
+  }
   function panel() {
     const l = book[context] || book[suggestion().index];
     const device =
@@ -112,7 +126,7 @@ window.setupChat = function () {
    ${device ? `<option value="device" ${mode === "device" ? "selected" : ""}>Device AI · Qwen</option>` : ""}
    ${data.gemini && local && !demo ? `<option value="gemini" ${mode === "gemini" ? "selected" : ""}>Gemini · Cloud</option>` : ""}
    </select></label><small>${mode === "device" && !ready ? "Optional download" : mode === "gemini" ? "Online" : "On device"}</small></div>
-   <p class="disclosure">${info()}</p>
+   <p class="disclosure">${info()} ${device && mode === "guide" ? '<button type="button" class="link" id="try-device">Try Device AI →</button>' : ""}</p>
    ${mode === "device" && !ready ? '<button id="enable" data-act="enable">Load device AI · about 550 MB</button>' : ""}
    <div id="dialog" role="log" aria-label="Tutor conversation" tabindex="0">${bubbles()}<div id="stream"></div></div>
    <div class="suggestions">${prompts.map((q) => `<button data-prompt="${e(q)}">${e(q)}</button>`).join("")}</div>
@@ -124,13 +138,14 @@ window.setupChat = function () {
    <aside class="stack"><div class="panel stack"><small>Reference lesson · ${l.subject}</small><h2 class="prompt">${l.topic}</h2><p>${l.note}</p>
    <details><summary>Worked example</summary><p>${l.example}</p></details>
    <button data-lesson="${book.indexOf(l)}">Start practice →</button></div>
+   ${practice(book.indexOf(l))}
    <div class="stack tips"><h2 class="prompt">Try the calculator</h2><p>Enter a linear equation or a one-step calculation. Use these unit formats.</p>
    ${["2x + 8 = 20", "Speed 150 m in 10 s", "Force 3 kg 4 m/s²", "Moles 36 g 18 g/mol"].map((q) => `<button data-prompt="${q}">${q}</button>`).join("")}</div></aside>
   </div></section>`;
   }
   function setPending(on) {
     for (const b of document.querySelectorAll(
-      "header button,footer button,#provider,#question,#ask button[type=submit],#enable,button[data-lesson],button[data-prompt],button[data-act=clear]",
+      "header button,footer button,#provider,#question,#ask button[type=submit],#enable,#try-device,#drill button,#drill input,button[data-lesson],button[data-prompt],button[data-act=clear]",
     ))
       b.disabled = on;
     if ($("#stop")) $("#stop").hidden = !on;
@@ -204,6 +219,21 @@ window.setupChat = function () {
   }
   main.addEventListener("click", (event) => {
     if (event.target.closest("#stop")) dispose();
+    if (event.target.id === "try-device" && !busy) {
+      $("#provider").value = "device";
+      $("#provider").dispatchEvent(new Event("change", { bubbles: true }));
+      $("#enable")?.focus();
+      return;
+    }
+    if (event.target.id === "another" && !busy) {
+      const last = drill;
+      for (let i = 0; i < 5 && drill.question === last.question; i++) {
+        drill = { ...window.practiceDrill(last.index), index: last.index };
+      }
+      $("#drill").outerHTML = practice(last.index);
+      $("#drill input").focus({ preventScroll: true });
+      return;
+    }
     const button = event.target.closest("[data-prompt]");
     if (button && !busy) {
       $("#question").value = button.dataset.prompt;
@@ -230,6 +260,12 @@ window.setupChat = function () {
       $("#ask").requestSubmit();
     }
   });
+  function checkPractice(value) {
+    const answer = Number(value);
+    $("#feedback").textContent =
+      (answer === drill.answer ? "Correct. " : "Check your working. ") +
+      drill.steps;
+  }
   function topic(index) {
     context = index;
     view = "tutor";
@@ -265,5 +301,14 @@ window.setupChat = function () {
       ".";
     scroll();
   }
-  return { guide, view: panel, clear, ask, scroll, topic, review };
+  return {
+    guide,
+    view: panel,
+    clear,
+    ask,
+    scroll,
+    topic,
+    review,
+    checkPractice,
+  };
 };
