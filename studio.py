@@ -7,10 +7,12 @@ import secrets
 import sqlite3
 from contextlib import closing
 from datetime import date
+from pathlib import Path
 
 from database.storage import db_manager
 from desk import WEB, serve
 import tutor_service
+from app.dashboards import notifier
 
 BOOK = json.loads(
     (WEB / "lessons.js")
@@ -20,6 +22,10 @@ BOOK = json.loads(
     .removesuffix(";")
 )
 STATUSES = ("Present", "Absent", "Excused")
+
+
+if os.getenv("HALIM_DATABASE"):
+    db_manager.DATABASE_PATH = Path(os.environ["HALIM_DATABASE"]).expanduser().resolve()
 
 
 def connect():
@@ -32,7 +38,7 @@ def connect():
 def initialize():
     if (
         os.getenv("HALIM_TEACHER_CODE")
-        and len(os.environ["HALIM_TEACHER_CODE"].strip()) < 16
+        and not 16 <= len(os.environ["HALIM_TEACHER_CODE"].strip()) <= 512
     ):
         raise ValueError("Use at least 16 characters for HALIM_TEACHER_CODE.")
     db_manager.DatabaseManager().create_tables()
@@ -129,6 +135,7 @@ def state(db, role, student):
         "role": role,
         "protected": bool(os.environ.get("HALIM_TEACHER_CODE")),
         "gemini": tutor_service.available(),
+        "channels": notifier.channels() if role == "owner" else [],
         "students": rows(
             "SELECT student_id id, full_name name, class_name grade, section FROM students",
             "student_id",
@@ -225,6 +232,10 @@ def dispatch(body):
                 "SELECT 1 FROM students WHERE student_id=?", (student,)
             ).fetchone():
                 raise ValueError()
+            if action == "notify":
+                return notifier.notify(
+                    body.get("channel"), body.get("recipient"), body.get("confirmed")
+                )
             if action == "record":
                 day = date.fromisoformat(body["day"])
                 if day > date.today() or body["status"] not in STATUSES:

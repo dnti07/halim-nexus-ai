@@ -1,68 +1,93 @@
+"""Explicit guardian reminders. Never store contacts or report unverified delivery."""
+
+from email.message import EmailMessage
 import os
+import re
 import smtplib
-from dotenv import load_dotenv
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from twilio.rest import Client
+import ssl
 
-# Load the secure variables from the .env file
-load_dotenv()
+MESSAGE = (
+    "Halim Nexus classroom update. Please open your guardian report "
+    "to review the latest schoolwork and attendance."
+)
+EMAIL = re.compile(r"[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+")
+PHONE = re.compile(r"\+[1-9][0-9]{7,14}")
 
-class NotificationEngine:
-    def __init__(self):
-        # Email Config
-        self.sender_email = "hammadfaridi713@gmail.com"
-        self.app_password = os.getenv("SYSTEM_EMAIL_PASSWORD", "fallback_password")
 
-        # Twilio SMS Config securely pulled from the environment
-        self.twilio_sid = os.getenv("TWILIO_ACCOUNT_SID")
-        self.twilio_auth_token = os.getenv("TWILIO_AUTH_TOKEN")
-        self.twilio_phone_number = os.getenv("TWILIO_FROM_NUMBER")  # ✅ FIXED: loaded from .env
-
-    def send_quiz_alert_email(self, parent_email, student_name, score, total):
-        """Drafts and sends an automated performance email to the registered parent."""
-        if parent_email == "None" or not parent_email or "@" not in parent_email:
-            print(f"⚠️ [EMAIL SKIPPED]: No valid parent email on file for {student_name}.")
-            return False
-
+def channels():
+    if os.getenv("HALIM_NOTIFICATIONS") != "1" or not os.getenv("HALIM_TEACHER_CODE"):
+        return []
+    result = []
+    if (
+        EMAIL.fullmatch(os.getenv("HALIM_EMAIL_FROM", ""))
+        and os.getenv("HALIM_SMTP_HOST")
+        and os.getenv("SYSTEM_EMAIL_PASSWORD")
+    ):
+        result.append("Email")
+    if (
+        os.getenv("TWILIO_ACCOUNT_SID")
+        and os.getenv("TWILIO_AUTH_TOKEN")
+        and PHONE.fullmatch(os.getenv("TWILIO_FROM_NUMBER", ""))
+    ):
         try:
-            # Simulation mode print
-            print(f"✅ [EMAIL ALERT]: Sent to {parent_email} -> '{student_name} scored {score}/{total}'")
-            return True
-        except Exception as e:
-            print(f"❌ [EMAIL ERROR]: {e}")
-            return False
-
-    def send_sms_alert(self, parent_mobile, student_name, alert_type="attendance"):
-        """
-        Sends a high-priority SMS text message to the parent's mobile device.
-        alert_type can be 'attendance' or 'urgent_update'.
-        """
-        # Failsafe: Don't try to send if they didn't register a mobile number
-        if parent_mobile == "None" or not parent_mobile or len(parent_mobile) < 7:
-            print(f"⚠️ [SMS SKIPPED]: No valid parent mobile number on file for {student_name}.")
-            return False
-
-        # ✅ FIXED: Normalize number — ensure +91 prefix for Indian numbers
-        if not parent_mobile.startswith("+"):
-            parent_mobile = "+91" + parent_mobile.lstrip("0")
-
-        # Construct the specific text message based on the alert type
-        if alert_type == "attendance":
-            sms_body = f"HALIM NEXUS UPDATE: {student_name} has been marked ABSENT for today's session. Please contact the administration if this is an error."
+            from twilio.rest import Client  # optional client installed only for SMS
+        except ImportError:
+            pass
         else:
-            sms_body = f"HALIM NEXUS UPDATE: A new priority notification has been posted for {student_name}. Please check your Guardian Portal."
+            result.append("SMS")
+    return result
 
-        try:
-            client = Client(self.twilio_sid, self.twilio_auth_token)
-            message = client.messages.create(
-                body=sms_body,
-                from_=self.twilio_phone_number,
-                to=parent_mobile
+
+def notify(channel, recipient, confirmed):
+    if confirmed is not True or channel not in channels():
+        return {"error": "A configured channel and explicit confirmation are required."}
+    if (
+        not isinstance(recipient, str)
+        or len(recipient) > 254
+        or not (EMAIL if channel == "Email" else PHONE).fullmatch(recipient)
+    ):
+        return {
+            "error": "Check the email address or phone number including the country code."
+        }
+    accepted = False
+    try:
+        if channel == "Email":
+            sender = os.environ["HALIM_EMAIL_FROM"]
+            mail = EmailMessage()
+            mail["From"], mail["To"] = sender, recipient
+            mail["Subject"] = "Halim Nexus · classroom update"
+            mail.set_content(MESSAGE)
+            with smtplib.SMTP_SSL(
+                os.environ["HALIM_SMTP_HOST"],
+                465,
+                timeout=15,
+                context=ssl.create_default_context(),
+            ) as transport:
+                transport.login(sender, os.environ["SYSTEM_EMAIL_PASSWORD"])
+                accepted = not transport.send_message(mail)
+        else:
+            from twilio.rest import Client
+            from twilio.http.http_client import TwilioHttpClient
+
+            transport = Client(
+                os.environ["TWILIO_ACCOUNT_SID"],
+                os.environ["TWILIO_AUTH_TOKEN"],
+                http_client=TwilioHttpClient(timeout=15),
             )
-            print(f"📱 [SMS ALERT LIVE] Routed to {parent_mobile}. Twilio Message SID: {message.sid}")
-            return True
-
-        except Exception as e:
-            print(f"❌ [SMS ERROR]: Twilio sending failed: {e}")
-            return False
+            response = transport.messages.create(
+                to=recipient, from_=os.environ["TWILIO_FROM_NUMBER"], body=MESSAGE
+            )
+            accepted = bool(response.sid) and response.status not in (
+                "failed",
+                "undelivered",
+                "canceled",
+            )
+    except Exception:
+        # A provider exception may contain a credential, contact or raw request.
+        # Do not retry automatically if acceptance was ambiguous.
+        pass
+    if accepted:
+        return {"accepted": True}
+    return {
+        "error": "Acceptance could not be verified. Check the provider before trying again."
+    }

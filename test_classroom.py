@@ -47,6 +47,8 @@ class ClassroomV3(unittest.TestCase):
             [s["id"] for s in self.call("load", self.student)["students"]], [1]
         )
         self.assertIn("error", self.call("add", self.student))
+        self.assertIn("error", self.call("notify", self.student, id=1))
+        self.assertIn("error", self.call("notify", self.guardian, id=1))
         self.assertIn("error", self.call("record", self.guardian))
         self.assertIn("error", self.call("ask", self.guardian))
         self.assertIn("error", self.call("submit", self.guardian, id=1))

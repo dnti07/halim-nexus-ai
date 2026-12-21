@@ -106,6 +106,23 @@ window.createTutor = function createTutor(book) {
   }
 
   function guidance(text, previous, recommended) {
+    const item = book[previous];
+    const review = item?.questions.findIndex((q) => text.includes(q[0]));
+    if (review >= 0) {
+      const [question, options, answer, why] = item.questions[review];
+      return {
+        index: previous,
+        source: "Worked review · " + item.topic,
+        text: [
+          item.note,
+          question,
+          item.hints[review],
+          why,
+          "Answer · " + options[answer],
+          "Check your understanding. Can you explain why a different option would fail?",
+        ].join("\n\n"),
+      };
+    }
     const solved = calculate(text);
     if (solved) return { ...solved, source: "Worked calculation" };
     let index = classify(text);
@@ -123,7 +140,7 @@ window.createTutor = function createTutor(book) {
       return {
         index: -1,
         source: "Study guide",
-        text: "I could not match that to a class topic. Try “What is acceleration?”, “Solve 4x + 7 = 31” or “Current 12 V 3 ohms”. For open questions, choose a language model in Tutor settings.",
+        text: "I could not match that to a class topic. Try “What is acceleration?”, “Solve 4x + 7 = 31” or “Current 12 V 3 ohms”. For open questions, choose a language model in Tutor mode.",
       };
     const l = book[index];
     let reply = l.note + "\n\nWorked example\n" + l.example;

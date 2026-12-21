@@ -236,5 +236,34 @@ window.setupChat = function () {
     render();
     $("#question").value = "Explain " + book[index].topic.toLowerCase();
   }
-  return { guide, view: panel, clear, ask, scroll, topic };
+  function review(index, number) {
+    const item = book[index],
+      [question, options, answer, why] = item.questions[number];
+    context = index;
+    view = "tutor";
+    log.push({
+      role: "assistant",
+      source: "Quiz review · " + item.topic,
+      mode: "review",
+      index,
+      content: [
+        question,
+        "Hint · " + item.hints[number],
+        why,
+        "Answer · " + options[answer],
+      ].join("\n\n"),
+    });
+    log = log.slice(-24);
+    render();
+    $("#question").value =
+      "Explain this " +
+      item.topic.toLowerCase() +
+      " example in simpler steps. " +
+      question +
+      " The answer is " +
+      options[answer] +
+      ".";
+    scroll();
+  }
+  return { guide, view: panel, clear, ask, scroll, topic, review };
 };

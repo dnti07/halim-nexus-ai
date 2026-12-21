@@ -42,7 +42,7 @@ def create_server(dispatch, port):
                     "connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co blob:; "
                     "worker-src blob:"
                     if self.path == "/brain.js"
-                    else "default-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+                    else "default-src 'self'; img-src 'self' data:; object-src 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
                 ),
             )
             self.end_headers()

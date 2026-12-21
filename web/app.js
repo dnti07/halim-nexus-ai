@@ -141,7 +141,7 @@ function quiz() {
  <div class="split">${
    q
      ? `<form id="quiz" class="stack panel"><small>Question ${i + 1} of ${l.questions.length}</small><h2 class="prompt">${q[0]}</h2>${q[1].map((o, k) => `<label class="option"><input required name="choice" type="radio" value="${k}">${o}</label>`).join("")}<button class="primary">${i === l.questions.length - 1 ? "Submit quiz" : "Next question"} →</button></form>`
-     : `<div class="stack"><h2>Review · <em>${records()[0].score} / ${i}</em></h2>${l.questions.map(([question, options, correct, why], j) => `<div class="review"><small>${answers[j] === correct ? "Correct" : "Review"} · ${question}</small><p>You chose ${options[answers[j]]}. Answer — ${options[correct]}.</p>${why}</div>`).join("")}<button data-lesson="${lesson}">Try again</button></div>`
+     : `<div class="stack"><h2>Review · <em>${records()[0].score} / ${i}</em></h2>${l.questions.map(([question, options, correct, why], j) => `<div class="review"><small>${answers[j] === correct ? "Correct" : "Review"} · ${question}</small><p>You chose ${options[answers[j]]}. Answer — ${options[correct]}.</p>${why}${answers[j] !== correct ? `<br><button class="link" data-coach="${j}">Help me understand this step →</button>` : ""}</div>`).join("")}<button data-lesson="${lesson}">Try again</button></div>`
  }
  <aside class="panel stack"><small>Study note</small><h2 class="prompt">${l.topic}</h2><p>${l.note}</p>${q ? `<details class="hint"><summary>Show a hint</summary><p>${l.hints[i]}</p></details>` : `<button data-topic="${lesson}">Ask Halim about this topic →</button>`}</aside></div></section>`;
 }
@@ -247,6 +247,16 @@ function classroom() {
   <p>A new code replaces the old one for this role. Save it privately. It will only appear once.</p>
   <div class="actions"><button name="action" value="issue">Create code</button><button name="action" value="revoke">Revoke</button></div><output id="new-code"></output></form>`
       : `<p class="disclosure">${demo ? "This example class is temporary." : "Only use this desk on a private device."} ${local ? "Set HALIM_TEACHER_CODE to use separate student and guardian codes." : "Views share one browser. Use the Python edition for private access codes."}</p>`
+  }${
+    !demo && local && data.channels?.length
+      ? `<form class="panel stack" id="notify">
+   <h2 class="prompt">Guardian reminder</h2>
+   <p>Send a reminder to open the guardian report. It contains no names, grades or sign-in codes. The provider receives the contact and may charge for delivery.</p>
+   <label>Learner<select name="id">${opts}</select></label>
+   <label>Channel<select name="channel">${data.channels.map((c) => `<option>${e(c)}</option>`).join("")}</select></label>
+   <label>Guardian email or phone with country code<input name="recipient" maxlength="254" required autocomplete="off"></label>
+   <button>Review reminder →</button></form>`
+      : ""
   }</div></section>`;
 }
 function gate() {
@@ -487,6 +497,7 @@ document.addEventListener("click", (event) => {
     topic,
     filter: subject,
     report: who,
+    coach,
     task,
     owner,
   } = button.dataset;
@@ -507,6 +518,10 @@ document.addEventListener("click", (event) => {
     } else if (subject) {
       filter = subject;
       render();
+      return;
+    } else if (coach !== undefined) {
+      chat.review(lesson, Number(coach));
+      window.scrollTo(0, 0);
       return;
     } else if (topic !== undefined) {
       chat.topic(Number(topic));
@@ -602,6 +617,21 @@ main.addEventListener("submit", (event) => {
       });
       $("#new-code").textContent = result.code || "Access revoked.";
       return;
+    } else if (name === "notify") {
+      if (
+        !confirm(
+          `Send one ${fields.channel} reminder to ${fields.recipient}? Confirm the recipient has agreed to receive this update.`,
+        )
+      )
+        return;
+      const reply = await request({
+        action: "notify",
+        ...fields,
+        id: Number(fields.id),
+        confirmed: true,
+      });
+      if (reply.accepted)
+        notice("Provider accepted the reminder. Delivery is unconfirmed.");
     } else if (name === "add") {
       await save({ action: "add", ...fields });
       switchLearner(data.students.at(-1).id);
