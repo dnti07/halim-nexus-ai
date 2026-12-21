@@ -37,7 +37,10 @@ def create_server(dispatch, port):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+                ("default-src 'none'; script-src https://cdn.jsdelivr.net blob: 'wasm-unsafe-eval'; "
+                 "connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co blob:; "
+                 "worker-src blob:" if self.path == "/brain.js" else
+                 "default-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"),
             )
             self.end_headers()
             self.wfile.write(value)
@@ -101,7 +104,7 @@ def create_server(dispatch, port):
                 return self.reply(
                     409,
                     {
-                        "error": "Check the folder, permissions or changed files and review again."
+                        "error": "Could not access the local database. Check permissions and try again."
                     },
                 )
             except Exception:
